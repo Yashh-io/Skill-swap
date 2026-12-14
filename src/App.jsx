@@ -21,12 +21,36 @@ import {
   saveState,
 } from './engine/skillSwapEngine';
 
+const THEME_STORAGE_KEY = 'skillswap_theme';
+
 export default function App() {
   const [state, setState] = useState(() => loadInitialState());
   const [now, setNow] = useState(() => Date.now());
   const [selectedOfferId, setSelectedOfferId] = useState(null);
   const [activeSection, setActiveSection] = useState('marketplace');
   const [toasts, setToasts] = useState([]);
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+
+  // Sync Tailwind dark class on <html> and persist preference
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [theme]);
 
   // Persist every state transition immediately to localStorage
   useEffect(() => {
@@ -55,10 +79,17 @@ export default function App() {
 
   const activeMember = getMemberById(state.activeMemberId);
   const memberBalance = getMemberBalance(state, activeMember.id);
+  const activeBookingsCount = state.sessions.filter(
+    (s) => s.learnerId === activeMember.id && s.status === 'Booked'
+  ).length;
 
   const selectedOffer = selectedOfferId
     ? state.offers.find((o) => o.id === selectedOfferId) || null
     : null;
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   const handleNavigate = (sectionId) => {
     setActiveSection(sectionId);
@@ -156,12 +187,15 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#35006F] text-white">
+    <div className="dark-canvas-glow min-h-screen bg-[#FAF8F5] text-[#1C1917] transition-colors duration-200 dark:bg-[#0B0F19] dark:text-white">
       <Navbar
         activeMemberId={activeMember.id}
         onSelectMember={handleSelectMember}
         onResetDemo={handleResetDemo}
         memberBalance={memberBalance}
+        activeBookingsCount={activeBookingsCount}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
         now={now}
         onNavigate={handleNavigate}
         activeSection={activeSection}
@@ -196,6 +230,7 @@ export default function App() {
             now={now}
             onCancelSession={handleCancelSession}
             onRateSession={handleRateSession}
+            onNavigate={handleNavigate}
           />
 
           <MentorDeskModule
@@ -204,22 +239,25 @@ export default function App() {
             now={now}
             onCreateOffer={handleCreateOffer}
             onCompleteSession={handleCompleteSession}
+            onNavigate={handleNavigate}
           />
 
           <LeaderboardModule state={state} activeMember={activeMember} />
         </div>
       </main>
 
-      <footer className="border-t border-white/10 bg-[#1E0042]/80 py-8">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-white/65 sm:px-6">
+      <footer className="border-t border-[#E7E5E4] bg-white py-8 transition-colors duration-200 dark:border-white/[0.08] dark:bg-[#131A2A]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#57534E] dark:text-[#CBD5E1] sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="font-display text-lg tracking-wider text-white">SKILLSWAP</span>
-            <span className="font-mono text-[11px] uppercase tracking-widest text-[#F000D8]">
+            <span className="font-display text-lg tracking-wider text-[#1C1917] dark:text-white">
+              SKILLSWAP
+            </span>
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[#0D9488] dark:text-indigo-400">
               PEER EXCHANGE // SERIES 01
             </span>
           </div>
-          <div className="font-mono text-[11px] font-semibold text-white/85">
-            Yash Sonawane · ROLL NO: [2601040102] · Persisted in localStorage
+          <div className="font-mono text-[11px] font-semibold text-[#1C1917] dark:text-white">
+            Yash Sonawane · ROLL NO: 2601040102 · Persisted in localStorage
           </div>
         </div>
       </footer>

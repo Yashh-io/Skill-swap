@@ -16,37 +16,60 @@ export default function ToastContainer({ toasts, onDismiss }) {
           <div
             key={toast.id}
             role="alert"
-            className={`glass-card flex items-start gap-3 rounded-2xl p-4 shadow-2xl transition-all ${
+            className={`animate-toast-in relative overflow-hidden rounded-2xl border p-4 shadow-lg backdrop-blur-md transition-all ${
               isError
-                ? 'border-rose-400/70 bg-[#2C003E]/95'
+                ? 'border-rose-200 bg-white/95 text-[#1C1917] dark:border-rose-500/35 dark:bg-[#131A2A]/95 dark:text-white'
                 : isSuccess
-                ? 'border-emerald-400/70 bg-[#140038]/95'
-                : 'border-[#F000D8]/60 bg-[#1E0042]/95'
+                ? 'border-emerald-200 bg-white/95 text-[#1C1917] dark:border-emerald-500/35 dark:bg-[#131A2A]/95 dark:text-white'
+                : 'border-[#E7E5E4] bg-white/95 text-[#1C1917] dark:border-white/[0.08] dark:bg-[#131A2A]/95 dark:text-white'
             }`}
           >
-            <div className="mt-0.5 shrink-0">
-              {isError ? (
-                <AlertCircle className="h-5 w-5 text-rose-400" />
-              ) : isSuccess ? (
-                <CheckCircle2 className="h-5 w-5 text-emerald-400" />
-              ) : (
-                <Info className="h-5 w-5 text-[#F000D8]" />
-              )}
-            </div>
-            <div className="flex-1 text-sm leading-snug text-white">
-              <div className="font-mono text-[10px] font-bold uppercase tracking-widest opacity-75">
-                {isError ? 'Validation / Action Blocked' : isSuccess ? 'Confirmed' : 'Notice'}
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 shrink-0">
+                {isError ? (
+                  <AlertCircle className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+                ) : isSuccess ? (
+                  <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-[#34D399]" />
+                ) : (
+                  <Info className="h-5 w-5 text-[#0D9488] dark:text-indigo-400" />
+                )}
               </div>
-              <div className="mt-0.5 font-medium">{toast.message}</div>
+              <div className="flex-1 text-sm leading-snug">
+                <div
+                  className={`font-mono text-[10px] font-bold uppercase tracking-widest ${
+                    isError
+                      ? 'text-rose-700 dark:text-rose-300'
+                      : isSuccess
+                      ? 'text-emerald-700 dark:text-[#34D399]'
+                      : 'text-[#0D9488] dark:text-indigo-300'
+                  }`}
+                >
+                  {isError ? 'Validation / Action Blocked' : isSuccess ? 'Confirmed' : 'Notice'}
+                </div>
+                <div className="mt-0.5 font-medium dark:text-[#CBD5E1]">{toast.message}</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onDismiss(toast.id)}
+                className="rounded-lg p-1 text-[#57534E] transition-all duration-200 ease-out hover:bg-[#FAF8F5] hover:text-[#1C1917] dark:text-[#94A3B8] dark:hover:bg-[#172033] dark:hover:text-white"
+                aria-label="Dismiss notification"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => onDismiss(toast.id)}
-              className="rounded-lg p-1 text-white/60 transition hover:bg-white/10 hover:text-white"
-              aria-label="Dismiss notification"
-            >
-              <X className="h-4 w-4" />
-            </button>
+
+            {/* Shrinking timer progress bar */}
+            <div className="absolute inset-x-0 bottom-0 h-0.5 bg-black/[0.05] dark:bg-white/[0.06]">
+              <div
+                className={`animate-toast-progress h-full w-full ${
+                  isError
+                    ? 'bg-rose-500 dark:bg-rose-400'
+                    : isSuccess
+                    ? 'bg-emerald-500 dark:bg-[#34D399]'
+                    : 'bg-[#0D9488] dark:bg-indigo-400'
+                }`}
+              />
+            </div>
           </div>
         );
       })}
